@@ -1,0 +1,114 @@
+AAE4011 Assignment 1 — Q3: ROS-Based Vehicle Detection from Rosbag
+Student Name: TangZijia
+Student ID: 23108115d
+Date: 16/03/2026
+1. Overview
+This project implements a ROS‑based real‑time vehicle detection pipeline that reads compressed image data from a rosbag file, performs inference using the YOLOv8n deep learning model, and displays detection results with bounding boxes in a scalable GUI window. It demonstrates the integration of ROS messaging, computer vision, and lightweight AI for autonomous perception tasks.
+
+2. Detection Method (Q3.1) 
+This project uses YOLOv8 nano (YOLOv8n) from the Ultralytics library as the detection model. YOLOv8n was chosen because:
+
+• It provides a strong balance between inference speed and detection accuracy, suitable for real‑time performance.
+
+• The nano version is lightweight and runs efficiently on CPU without requiring a GPU.
+
+• It supports common vehicle classes including car, motorcycle, bus, and truck.
+
+• It has a clean Python API that is easy to integrate with ROS nodes.
+
+3. Repository Structure
+
+vehichle_detection/
+
+├── CMakeLists.txt
+
+├── package.xml
+
+├── data/
+
+│   └── video.bag
+
+├── scripts/
+
+│   └── 23108115d.py
+
+├── results/
+
+│   └── detection_output.mp4
+
+├── README.md
+
+└── yolov8n.pt
+
+4. Prerequisites
+
+• OS: Ubuntu 20.04 / 22.04   • ROS: Noetic   • Python: 3.8+
+
+• Dependencies:   ◦ rospy, sensor_msgs, cv_bridge  ◦ opencv-python
+
+◦ numpy   ◦ ultralytics
+
+5. How to Run (Q3.1)
+1. Build and source the ROS package:
+cd ~/catkin_ws
+catkin_make
+source devel/setup.bash
+2. Install Python libraries:
+pip install ultralytics opencv-python numpy
+3. Place video.bag into the data/ folder of the project directory.
+4. Terminal 1 – Launch the vehicle detection node (with the correct image topic):
+cd /home/abc/Desktop/vehichle_detection
+python3 scripts/23108115d.py _image_topic:=/hikcamera/image_1/compressed
+5. Terminal 2 – Play the rosbag file (paused initially):
+cd /home/abc/Desktop/vehichle_detection
+rosbag play --pause data/video.bag
+6. Press the Space bar in Terminal 2 to start rosbag playback and view real-time detection results in the pop-up GUI window.
+ 
+6. Sample Results
+• Image Topic: /hikcamera/image_1/compressed
+
+• Message Type: sensor_msgs/CompressedImage
+
+• The system draws colored bounding boxes around detected vehicles, with attached class labels and confidence scores for each detection.
+
+• A scalable OpenCV GUI window is used to display frames, ensuring full visibility without screen clipping.
+
+• The complete detection video is automatically saved to the path results/detection_output.mp4 during rosbag playback.
+
+7. Video Demonstration (Q3.2)
+Video Link: YouTube (https://youtu.be/sryLl_p2KGk)
+
+• Real-time visualization of the detection GUI window, showing accurate bounding box detection for various vehicle classes in the video stream.
+
+• A brief verbal explanation of the pipeline performance, including the core model used, target ROS image topic, and real-time frame processing capability.
+
+8. Reflection & Critical Analysis (Q3.3 )
+(a) What Did You Learn? 
+
+I gained two core technical skills and conceptual understandings through this project:
+
+1. Proficiency in ROS sensor data processing and rosbag utilization, including subscribing to compressed image topics in a Python ROS node, decoding sensor_msgs/CompressedImage messages to OpenCV-readable frames, and synchronizing node execution with rosbag playback—deepening the understanding of ROS's publish-subscribe communication model for robotic systems.
+2. Practical experience in integrating pretrained deep learning models with robotic perception pipelines, mastering the process of calling the YOLOv8n model for targeted vehicle class inference and visualizing detection results with OpenCV in real time.
+(b) How Did You Use AI Tools? 
+
+AI tools were extensively used for debugging and pipeline configuration throughout the project, including troubleshooting ROS topic mismatch errors (identifying the correct /hikcamera/image_1/compressed topic from the rosbag), fixing OpenCV window scaling issues (adding scalable window settings for full frame visibility), and correcting Python syntax errors in the detection node script. The main benefit was accelerated problem-solving—AI tools quickly identified common ROS and computer vision bugs that would have required extensive documentation lookup, saving time for prototyping. A key limitation was occasional generic code suggestions that did not match the project's specific file structure, requiring manual adjustment for proper execution.
+
+(c) How to Improve Accuracy? 
+
+Two concrete strategies to improve detection accuracy are proposed:
+
+1. Fine-tune the YOLOv8n model on drone-view traffic datasets: The pretrained model is trained on general datasets, and fine-tuning with UAV-perspective vehicle images will optimize the model for the specific viewing angle, resolution, and background characteristics of drone-captured data, reducing false negatives for distant or small vehicles.
+2. Add temporal filtering and object tracking: Integrating a lightweight tracking algorithm (e.g., ByteTrack) with the detector will smooth detections across consecutive frames, reducing flickering bounding boxes and eliminating false positives caused by single-frame image noise or background interference.
+(d) Real-World Challenges 
+
+Deploying this detection pipeline on an actual drone in real time presents two key challenges:
+
+1. Onboard computational constraints: Drones are equipped with lightweight embedded computers (e.g., Jetson Nano, Raspberry Pi) with limited CPU/GPU performance, which may reduce the inference frame rate below the real-time requirement (≥15 FPS) for reliable perception.
+2. Environmental variability: Outdoor operating conditions (e.g., changing lighting, motion blur from drone movement, high-altitude views, and cluttered urban backgrounds) will significantly reduce detection reliability compared to the controlled lab environment of rosbag playback, leading to more false positives/negatives.
+9. References
+
+1. Ultralytics YOLOv8 Official Repository. (2025). GitHub. https://github.com/ultralytics/ultralytics
+2. Open Robotics. (2024). ROS Noetic Ninjemys Documentation. ROS Wiki. http://wiki.ros.org/noetic
+3. OpenCV Team. (2024). OpenCV Library Official Documentation. opencv.org. https://opencv.org/
+4. Bradski, G., & Kaehler, A. (2008). Learning OpenCV: Computer Vision with the OpenCV Library. O'Reilly Media.
+ 
